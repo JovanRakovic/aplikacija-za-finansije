@@ -44,6 +44,15 @@ private static int STD_PAD = 10;
 		leftCol.add(balanceDisplay);
 		leftCol.add(accDisp);
 		
+		CategoryDisplay catDisp = new CategoryDisplay();
+						catDisp.SetDimensions(width/2 - 2*STD_PAD, (height - 2*STD_PAD)/4);
+		CalendarDisplay calDisp 	= new CalendarDisplay();
+						calDisp.	SetDimensions(width/2 - 2*STD_PAD, (height - 2*STD_PAD) - (int)((height - 2*STD_PAD)/3.10f));
+						calDisp.	UpdateDisplay();
+						
+		centerCol.add(catDisp);
+		centerCol.add(calDisp);
+						
 		columnPanel.add(leftCol, 	BorderLayout.WEST);
 		columnPanel.add(centerCol, 	BorderLayout.CENTER);
 		columnPanel.add(rightCol, 	BorderLayout.EAST);
@@ -125,5 +134,150 @@ private int width, height;
 		accountsHolder.	setPreferredSize(new Dimension(width, (int)(height/1.45f)));
 		addBtn.			setPreferredSize(new Dimension(width/3, height/12));
 		deleteBtn.		setPreferredSize(new Dimension(width/3, height/12));
+	}
+}
+
+class CategoryDisplay extends JPanel{
+ArrayList<CategoryColumn> cats;
+private static final int BORDER_THICKNESS = 3;
+	public CategoryDisplay() {
+		super();
+		setBorder(BorderFactory.createLineBorder(Color.black, BORDER_THICKNESS));
+		
+		FlowLayout layout = (FlowLayout)getLayout();
+		layout.setVgap(0);
+		
+		cats = new ArrayList<CategoryColumn>();
+		
+		// test vrijednosti
+		cats.add(new CategoryColumn("Hrana"));
+		cats.add(new CategoryColumn("Struja"));
+		cats.add(new CategoryColumn("Kirija"));
+		cats.add(new CategoryColumn("Addiction"));
+		cats.add(new CategoryColumn("Pet Rock"));
+		
+		for(CategoryColumn c : cats)
+			add(c);
+	}
+	
+	public void SetDimensions(int width, int height) {
+		setPreferredSize(new Dimension(width, height));
+		for(CategoryColumn c : cats)
+			c.SetDimensions(width/(cats.size()+1), height-2*BORDER_THICKNESS); // Nisam siguran zasto ne ispada dobro ako se ne doda 1 na br elemenata, vjerovatno nesto specificno za ArrayList
+	}
+}
+
+class CategoryColumn extends JPanel{
+private JLabel catName, spentAmount;
+private JPanel emptySpace, filledSpace;
+private int width, height;
+
+	public CategoryColumn(String cName) {
+		super();
+		FlowLayout layout = (FlowLayout)getLayout();
+		layout.setVgap(0);
+		
+		catName 	= 	new JLabel(cName, SwingConstants.CENTER);
+		spentAmount = 	new JLabel("0€" , SwingConstants.CENTER);
+		emptySpace 	= 	new JPanel();
+		emptySpace.		setBackground(new Color(0,0,0,0));
+		filledSpace = 	new JPanel();
+		filledSpace.	setBackground(Color.RED);
+		
+		add(catName);
+		add(emptySpace);
+		add(filledSpace);
+		add(spentAmount);
+	}
+
+	private void UpdateColumn(float relativeAmount) {
+		emptySpace.	setPreferredSize(new Dimension(width/2, (int)((height - height/3) * (1-relativeAmount))));
+		filledSpace.setPreferredSize(new Dimension(width/2, (int)((height - height/3) * relativeAmount)));
+	}
+	
+	public void SetDimensions(int width, int height) {
+		this.width 	= width;
+		this.height = height;
+					setPreferredSize(new Dimension(width, height));
+		catName.	setPreferredSize(new Dimension(width, height/7));
+		spentAmount.setPreferredSize(new Dimension(width, height/7));
+		UpdateColumn(0.5f);
+	}
+	
+	public void UpdateCategory(double spentA, float relativeAmount) {
+		spentAmount.setText(spentA + "€");
+		UpdateColumn(relativeAmount);
+	}
+}
+
+class CalendarDisplay extends JPanel{
+private JPanel calendarGrid, dayLabelsHolder;
+private JButton leftBtn, rightBtn;
+private JLabel dateLabel;
+private JLabel[] dayLabels;
+private JButton[][] btnGrid;
+private static final int CALENDAR_ROWS = 6, CALENDAR_COLS = 7, VGAP = 5;
+	public CalendarDisplay() {
+		super();
+		FlowLayout layout = (FlowLayout)getLayout();
+		layout.setHgap(0);
+		layout.setVgap(VGAP);
+		
+		calendarGrid = 	new JPanel	(new GridLayout(CALENDAR_ROWS,CALENDAR_COLS));
+		leftBtn 	 =	new JButton	("Prethodni");
+		rightBtn 	 = 	new JButton	("Naredni");
+		dateLabel	 = 	new JLabel	("Mart 2026", SwingConstants.CENTER);
+		dayLabels	 = 	new JLabel[] {new JLabel("Ponedeljak"), new JLabel("Utorak"), new JLabel("Srijeda"),
+									  new JLabel("Cetvrtak"), new JLabel("Petak"), new JLabel("Subota"),
+									  new JLabel("Nedelja")};
+		dayLabelsHolder = new JPanel();
+		
+		btnGrid = new JButton[CALENDAR_ROWS][CALENDAR_COLS];
+		
+		for(int i = 0; i < CALENDAR_ROWS; i++)
+			for(int j = 0; j < CALENDAR_COLS; j++) {
+				btnGrid[i][j] = new JButton();
+				calendarGrid.add(btnGrid[i][j]);
+			}
+		
+		add(leftBtn);
+		add(dateLabel);
+		add(rightBtn);
+		
+		for(JLabel l : dayLabels) {
+			l.setHorizontalAlignment(SwingConstants.CENTER);
+			dayLabelsHolder.add(l);
+		}
+		
+		add(dayLabelsHolder);
+		
+		add(calendarGrid);
+	}
+	
+	public void SetDimensions(int width, int height) {
+						setPreferredSize(new Dimension(width,height));
+		leftBtn.		setPreferredSize(new Dimension(width/10, height/15));
+		rightBtn.		setPreferredSize(new Dimension(width/10, height/15));
+		dateLabel.		setPreferredSize(new Dimension(width/6,  height/15));
+		
+		for(JLabel l : dayLabels)
+			l.			setPreferredSize(new Dimension((int)(width*.965f)/dayLabels.length, height/15));
+		
+		calendarGrid.	setPreferredSize(new Dimension(width, height - height/15*2 - VGAP*4));
+	}
+	
+	public void UpdateDisplay() {
+		byte start = 4, length = 30;
+		for(int i = 0; i < CALENDAR_ROWS; i++)
+			for(int j = 0; j < CALENDAR_COLS; j++) {
+				if(i*CALENDAR_COLS+j < start-1 || i*CALENDAR_COLS+j > start+length-2) {
+					btnGrid[i][j].setEnabled(false);
+					btnGrid[i][j].setText("");
+				}
+				else {
+					btnGrid[i][j].setEnabled(true);
+					btnGrid[i][j].setText(Integer.toString(i*CALENDAR_COLS+j-start+2));
+				}
+			}
 	}
 }
