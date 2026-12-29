@@ -23,15 +23,15 @@ private static final int STD_PAD = 10;
 		
 		JPanel 	columnPanel = new JPanel(new BorderLayout());
 		JPanel 	leftCol = new JPanel(); 
-				leftCol.setBackground(Color.RED); // Boje su testa radi samo
+				//leftCol.setBackground(Color.RED); // Boje su testa radi samo
 				leftCol.setPreferredSize(new Dimension(width/4, height));
 				leftCol.setBorder(stdBorder);
 		JPanel 	centerCol = new JPanel(); 
-				centerCol.setBackground(Color.GREEN); 
+				//centerCol.setBackground(Color.GREEN); 
 				centerCol.setPreferredSize(new Dimension(width/2, height));
 				centerCol.setBorder(stdBorder);
 		JPanel 	rightCol = new JPanel(); 
-				rightCol.setBackground(Color.BLUE); 
+				//rightCol.setBackground(Color.BLUE); 
 				rightCol.setPreferredSize(new Dimension(width/4, height));
 				rightCol.setBorder(stdBorder);
 		
@@ -43,12 +43,14 @@ private static final int STD_PAD = 10;
 		
 		leftCol.add(balanceDisplay);
 		leftCol.add(accDisp);
+
+		CalendarManager.Setup();
 		
 		CategoryDisplay catDisp = new CategoryDisplay();
 						catDisp.SetDimensions(width/2 - 2*STD_PAD, (height - 2*STD_PAD)/4);
 		CalendarDisplay calDisp 	= new CalendarDisplay();
 						calDisp.	SetDimensions(width/2 - 2*STD_PAD, (height - 2*STD_PAD) - (int)((height - 2*STD_PAD)/3.10f));
-						calDisp.	UpdateDisplay();
+						calDisp.	Update();
 						
 		centerCol.add(catDisp);
 		centerCol.add(calDisp);

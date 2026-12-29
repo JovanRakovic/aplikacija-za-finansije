@@ -1,8 +1,10 @@
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -35,6 +37,8 @@ private double currentBalance;
 	public BalanceDisplay() {
 		super();
 		mainCurrency = Currency.EURO;
+		
+		setBackground(new Color(215,215,215));
 		
 		mainCurrencyLabel = new JLabel("1 EUR", SwingConstants.CENTER);
 		Font labelFont = mainCurrencyLabel.getFont();

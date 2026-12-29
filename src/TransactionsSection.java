@@ -18,6 +18,8 @@ private JButton btn;
 	
 	public TransactionsSection() {
 		super();
+
+		setBackground(new Color(215,215,215));
 		
 		label = new JLabel("IDK", SwingConstants.CENTER);
 		Font labelFont = label.getFont();

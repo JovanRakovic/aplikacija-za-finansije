@@ -13,6 +13,8 @@ ArrayList<CategoryColumn> cats;
 private static final int BORDER_THICKNESS = 3;
 	public CategoryDisplay() {
 		super();
+
+		setBackground(new Color(215,215,215));
 		setBorder(BorderFactory.createLineBorder(Color.black, BORDER_THICKNESS));
 		
 		FlowLayout layout = (FlowLayout)getLayout();
@@ -27,8 +29,10 @@ private static final int BORDER_THICKNESS = 3;
 		cats.add(new CategoryColumn("Addiction"));
 		cats.add(new CategoryColumn("Pet Rock"));
 		
-		for(CategoryColumn c : cats)
+		for(CategoryColumn c : cats) {
+			c.setBackground(getBackground());
 			add(c);
+		}
 	}
 	
 	public void SetDimensions(int width, int height) {

@@ -23,6 +23,9 @@ private int width, height;
 		
 	public AccountDisplay() {
 		super();
+
+		setBackground(new Color(215,215,215));
+		
 		label = new JLabel("Racuni", SwingConstants.CENTER);
 		Font labelFont = label.getFont();
 		label.setFont(new Font(labelFont.getName(), Font.PLAIN, 55));
@@ -30,6 +33,8 @@ private int width, height;
 		accountsHolder = new JPanel();
 		addBtn 	  =	 new JButton("Dodaj");
 		deleteBtn =  new JButton("Obrisi");
+		
+		accountsHolder.setBackground(getBackground());
 		
 		addBtn.addActionListener(e -> DataManager.CreateAccount(JOptionPane.showInputDialog("Unesite naziv novog naloga")));
 		deleteBtn.addActionListener(e -> DataManager.DeleteAccount());
@@ -41,7 +46,6 @@ private int width, height;
 	}
 	
 	public void Update(String[] accNames) {
-		
 		if(accBtns != null) {
 			for(int i = 0; i < accBtns.length; i++) {
 				accountsHolder.remove(accBtns[i]);
