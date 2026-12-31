@@ -19,6 +19,8 @@ private static final int STD_PAD = 10;
 		setExtendedState(JFrame.MAXIMIZED_BOTH); 
 		setUndecorated(false);
 		
+		Updater.Setup();
+		
 		EmptyBorder stdBorder = new EmptyBorder(STD_PAD, STD_PAD, STD_PAD, STD_PAD);
 		
 		JPanel 	columnPanel = new JPanel(new BorderLayout());
@@ -65,11 +67,10 @@ private static final int STD_PAD = 10;
 		columnPanel.add(rightCol, 	BorderLayout.EAST);
 		add(columnPanel);
 		
-		DataManager.Setup(balanceDisplay, accDisp);
+		DataManager.Setup();
 		DataManager.LoadTestData();
 		
 		setVisible(true);
-		
 	}
 	
 	public static void main(String[] args) {

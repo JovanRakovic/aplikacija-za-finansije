@@ -10,7 +10,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-public class BalanceDisplay extends JPanel{
+public class BalanceDisplay extends JPanel implements Updatable{
 private JLabel mainCurrencyLabel;
 private JButton secondaryCurrency[];
 private CurrencyChangeListener currencyListeners[];
@@ -36,6 +36,8 @@ private double currentBalance;
 
 	public BalanceDisplay() {
 		super();
+		Updater.AddUpdatable(this);
+		
 		mainCurrency = Currency.EURO;
 		
 		setBackground(new Color(215,215,215));
@@ -67,9 +69,10 @@ private double currentBalance;
 		}
 	}
 
-	public void Update(double balance) {
-		currentBalance = balance;
-		double converted = (mainCurrency == Currency.EURO)? balance : balance * mainCurrency.GetConversion();
+	@Override
+	public void Update() {
+		currentBalance = DataManager.GetCurrentBalance();
+		double converted = (mainCurrency == Currency.EURO)? currentBalance : currentBalance * mainCurrency.GetConversion();
 		
 		mainCurrencyLabel.setText(Double.toString(converted) + " " + mainCurrency.GetCode());
 		
@@ -77,7 +80,7 @@ private double currentBalance;
 		for(int i = 0, j = 0; i < c.length; i++) {
 			if(c[i] == mainCurrency)
 				continue;
-			secondaryCurrency[j].setText(Double.toString(balance*c[i].GetConversion()) + " " + c[i].GetCode());
+			secondaryCurrency[j].setText(Double.toString(currentBalance*c[i].GetConversion()) + " " + c[i].GetCode());
 			j++;
 		}
 	}
@@ -93,6 +96,6 @@ private double currentBalance;
 			j++;
 		}
 		
-		Update(currentBalance);
+		Updater.Update();
 	}
 }

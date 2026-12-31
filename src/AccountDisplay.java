@@ -13,17 +13,18 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-public class AccountDisplay extends JPanel{
+public class AccountDisplay extends JPanel implements Updatable{
 private JLabel label;
 private JPanel accountsHolder;
 private JButton accBtns[];
 private AccountSelectionListener accListeners[];
 private JButton addBtn, deleteBtn;
-private int width, height;
+private int width, height, currentAcc;
 		
 	public AccountDisplay() {
 		super();
-
+		Updater.AddUpdatable(this);
+		
 		setBackground(new Color(215,215,215));
 		
 		label = new JLabel("Racuni", SwingConstants.CENTER);
@@ -45,7 +46,10 @@ private int width, height;
 		add(deleteBtn);
 	}
 	
-	public void Update(String[] accNames) {
+	@Override
+	public void Update() {
+		String[] accNames = DataManager.GetAccountNames();
+		
 		if(accBtns != null) {
 			for(int i = 0; i < accBtns.length; i++) {
 				accountsHolder.remove(accBtns[i]);
@@ -64,13 +68,14 @@ private int width, height;
 				accListeners[i] = new AccountSelectionListener(i);
 				accBtns[i].addActionListener(accListeners[i]);
 			}
-			
-			SetCurrentAccount(0);
+
+			if(accNames.length-1 < currentAcc)
+				SetCurrentAccount(accNames.length-1);
+			else
+				SetCurrentAccount(currentAcc);
 		}else 
 			SetCurrentAccount(-1);
 		
-		//revalidate(); Revalidate ne radi iz nekog razloga kad se brisu elementi, 
-		//				tako da rucno krijem i pokazujem ponovo ovaj panel
 		setVisible(false);
 		setVisible(true);
 	}
@@ -86,6 +91,7 @@ private int width, height;
 	}
 	
 	private void SetCurrentAccount(int acc) {
+		currentAcc = acc;
 		if(acc < 0) {
 			DataManager.SetCurrentAccount(null);
 			return;

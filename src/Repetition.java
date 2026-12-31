@@ -5,15 +5,15 @@ public enum Repetition{
 	MONTHLY	("Mjesecno"),
 	YEARLY	("Godisnje");
 	
-	private String action;
+	private String text;
 
-    public String getAction()
+    public String getText()
     {
-        return this.action;
+        return this.text;
     }
 
-    private Repetition(String action)
+    private Repetition(String text)
     {
-        this.action = action;
+        this.text = text;
     }
 }

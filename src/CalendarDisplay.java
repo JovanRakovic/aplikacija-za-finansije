@@ -2,6 +2,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.io.IOException;
 
 import javax.swing.JButton;
@@ -10,15 +12,18 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-public class CalendarDisplay extends JPanel{
+public class CalendarDisplay extends JPanel implements Updatable{
 private JPanel calendarGrid, dayLabelsHolder;
 private JButton leftBtn, rightBtn, dateBtn;
 private JLabel[] dayLabels;
 private JButton[][] btnGrid;
+private CalendarBtnListner[][] btnListeners;
 private static final int CALENDAR_ROWS = 6, CALENDAR_COLS = 7, VGAP = 5;
 private static final String months[] = new String[] {"JAN", "FEB", "MAR", "APR", "MAJ", "JUN", "JUL", "AVG", "SEP", "OKT", "NOV", "DEC"};
 	public CalendarDisplay() {
 		super();
+		Updater.AddUpdatable(this);
+		
 		FlowLayout layout = (FlowLayout)getLayout();
 		layout.setHgap(0);
 		layout.setVgap(VGAP);
@@ -29,18 +34,20 @@ private static final String months[] = new String[] {"JAN", "FEB", "MAR", "APR",
 		leftBtn 	 =	new JButton	("Prethodni");
 		rightBtn 	 = 	new JButton	("Naredni");
 		dateBtn	 	 = 	new JButton	("DEC 2026");
-		dayLabels	 = 	new JLabel[] {new JLabel("Ponedeljak"), new JLabel("Utorak"), new JLabel("Srijeda"),
-									  new JLabel("Cetvrtak"), new JLabel("Petak"), new JLabel("Subota"),
-									  new JLabel("Nedelja")};
+		dayLabels	 = 	new JLabel[] {new JLabel("Nedelja"),new JLabel("Ponedeljak"), new JLabel("Utorak"), new JLabel("Srijeda"),
+									  new JLabel("Cetvrtak"), new JLabel("Petak"), new JLabel("Subota")};
 		dayLabelsHolder = new JPanel();
 		dayLabelsHolder.setBackground(getBackground());
 		
 		btnGrid = new JButton[CALENDAR_ROWS][CALENDAR_COLS];
+		btnListeners = new CalendarBtnListner[CALENDAR_ROWS][CALENDAR_COLS];
 		
 		for(int i = 0; i < CALENDAR_ROWS; i++)
 			for(int j = 0; j < CALENDAR_COLS; j++) {
 				btnGrid[i][j] = new JButton();
 				calendarGrid.add(btnGrid[i][j]);
+				btnListeners[i][j] = new CalendarBtnListner();
+				btnGrid[i][j].addActionListener(btnListeners[i][j]);
 			}
 		
 		leftBtn.	addActionListener(e -> BtnMonthOffset(-1));
@@ -75,7 +82,7 @@ private static final String months[] = new String[] {"JAN", "FEB", "MAR", "APR",
 				year = 3000;
 			
 			CalendarManager.SetYearAndMonth(year, month);
-			Update();
+			Updater.Update();
 		});
 		
 		add(leftBtn);
@@ -103,18 +110,24 @@ private static final String months[] = new String[] {"JAN", "FEB", "MAR", "APR",
 		calendarGrid.	setPreferredSize(new Dimension(width, height - height/15*2 - VGAP*4));
 	}
 	
+	@Override
 	public void Update() {
 		int firstDayOfMonth = CalendarManager.GetFirstDayOfMonth();
 		int lengthOfMonth   = CalendarManager.GetMonthLength();
+		int day				= CalendarManager.GetDay();
 		for(int i = 0; i < CALENDAR_ROWS; i++)
 			for(int j = 0; j < CALENDAR_COLS; j++) {
 				if(i*CALENDAR_COLS+j < firstDayOfMonth-1 || i*CALENDAR_COLS+j > firstDayOfMonth+lengthOfMonth-2) {
 					btnGrid[i][j].setEnabled(false);
 					btnGrid[i][j].setText("");
+					btnGrid[i][j].setBackground(Color.LIGHT_GRAY);
 				}
 				else {
+					int num = i*CALENDAR_COLS+j-firstDayOfMonth+2;
 					btnGrid[i][j].setEnabled(true);
-					btnGrid[i][j].setText(Integer.toString(i*CALENDAR_COLS+j-firstDayOfMonth+2));
+					btnGrid[i][j].setText(Integer.toString(num));
+					btnGrid[i][j].setBackground((num == day)? new Color(220, 220, 255) : Color.WHITE);
+					btnListeners[i][j].SetDay(num);
 				}
 			}
 		
@@ -124,5 +137,25 @@ private static final String months[] = new String[] {"JAN", "FEB", "MAR", "APR",
 	public void BtnMonthOffset(int offset) {
 		CalendarManager.MonthOffset(offset);
 		Update();
+	}
+	
+	private class CalendarBtnListner implements ActionListener{
+		
+		int day;
+		
+		public CalendarBtnListner() {
+			day = 0;
+		}
+		
+		public void SetDay(int day){
+			this.day = day;
+		}
+		
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			CalendarManager.SetDayOfMonth(day);
+			Updater.Update();
+		}
+		
 	}
 }

@@ -1,30 +1,27 @@
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 
 import javax.swing.JOptionPane;
 
 public class DataManager {
-
-	private static BalanceDisplay balanceDisp;
-	private static AccountDisplay accDisp;
-
-	private static double currentBalance;
-	private static File[] listOfFiles;
-	private static String currentAcc;
-	
 	private static String dbPath;
 	private static File dbFolder;
+
+	private static ArrayList<AccountInfo> accounts;
+	private static File[] listOfFiles;
+	private static String currentAcc;
+	private static double currentBalance;
 	
-	public static void Setup(BalanceDisplay bd, AccountDisplay ad) {
-		balanceDisp = bd;
-		accDisp = ad;
+	public static void Setup() {
 		
 		dbPath = System.getProperty("user.dir") + File.separator + "db";
 		dbFolder = new File(dbPath);
 		if(!dbFolder.exists())
 			dbFolder.mkdir();
 		
-		BuildAccountList();
+		accounts = new ArrayList<AccountInfo>();
+		LoadDataFromFiles();
 	}
 	
 	public static void LoadTestData() {
@@ -32,11 +29,15 @@ public class DataManager {
 		BalanceUpdate();
 	}
 	
-	private static void BalanceUpdate() {
-		balanceDisp.Update(currentBalance);
+	public static double GetCurrentBalance() {
+		return currentBalance;
 	}
 	
-	public static void BuildAccountList(){
+	private static void BalanceUpdate() {
+		Updater.Update();
+	}
+
+	private static void UpdateFileList() {
 		File[] contents = dbFolder.listFiles();
 		if(contents != null) {
 			byte counter = 0;
@@ -52,15 +53,27 @@ public class DataManager {
 				listOfFiles[j] = contents[i];
 				j++;
 			}
-			
-			String accNames[] = new String[listOfFiles.length];
-			for(int i = 0; i < accNames.length; i++) {
-				String temp = listOfFiles[i].getName();
-				accNames[i] = temp.substring(0, temp.length() - 4);
-			}
-			
-			accDisp.Update(accNames);
 		}
+	}
+	
+	public static void LoadDataFromFiles() {
+		UpdateFileList();
+	
+		for(int i = 0; i < listOfFiles.length; i++) {
+			String temp = listOfFiles[i].getName();
+			accounts.add(new AccountInfo(temp.substring(0, temp.length() - 4)));
+		}
+		
+		Updater.Update();
+	}
+	
+	public static String[] GetAccountNames(){
+		String accNames[] = new String[accounts.size()];
+		for(int i = 0; i < accNames.length; i++) {
+			accNames[i] = accounts.get(i).GetName();
+		}
+		
+		return accNames;
 	}
 	
 	public static void CreateAccount(String name) {
@@ -73,8 +86,11 @@ public class DataManager {
 		try {
 			File f = new File(dbPath + File.separator + name + ".txt");
 
-            if (f.createNewFile()) 
-            	BuildAccountList();
+            if (f.createNewFile()) {
+            	UpdateFileList();
+            	accounts.add(new AccountInfo(name));
+            	Updater.Update();
+        	}
             else 
     			JOptionPane.showMessageDialog(null, "Taj nalog vec postoji", errorMsgTitle, JOptionPane.ERROR_MESSAGE); 
             
@@ -90,14 +106,60 @@ public class DataManager {
 		File f = new File(dbPath + File.separator + currentAcc + ".txt");
 		if(f.exists()) {
 			f.delete();
-			BuildAccountList();
+        	UpdateFileList();
+        	
+        	accounts.remove(GetIndexForCurrentAccount());
+        	
+        	if(accounts.size() == 0)
+        		currentAcc = null;
+        	else
+        		currentAcc = accounts.get(0).GetName();
+			Updater.Update();
 		}
 		else
 			JOptionPane.showMessageDialog(null, "Taj nalog ne postoji", "Brisanje naloga", JOptionPane.ERROR_MESSAGE); 
 	}
 	
+	public void AddTransaction(int y, int m, int d, double a, Currency c, Repetition r, int toY, int toM, int toD, String cat) {
+		if(currentAcc == null) {
+			JOptionPane.showMessageDialog(null, "Morate napraviti nalog prvo", "Kreiranje tranzakcije", JOptionPane.ERROR_MESSAGE); 
+			return;
+		}
+		
+		accounts.get(GetIndexForCurrentAccount()).AddTransaction(y, m, d, a, c, r, toY, toM, toD, cat);;
+	}
+	
+	public void RemoveTransaction(TransactionInfo t) {
+		if(currentAcc == null)
+			return;
+		
+		accounts.get(GetIndexForCurrentAccount()).RemoveTransaction(t);
+	}
+	
 	public static void SetCurrentAccount(String name) {
 		currentAcc = name;
+	}
+	
+	public static TransactionInfo[] GetTransactionsForSelectedMonth(){
+		if(currentAcc == null)
+			return null;
+		
+		return accounts.get(GetIndexForCurrentAccount()).GetTransactionsForSelectedMonth();
+	}
+	
+	public static TransactionInfo[] GetTransactionsForSelectedDay(){
+		if(currentAcc == null)
+			return null;
+		
+		return accounts.get(GetIndexForCurrentAccount()).GetTransactionsForSelectedDay();
+	}
+	
+	private static int GetIndexForCurrentAccount() {
+		int i;
+		for(i = 0; i < accounts.size(); i++)
+			if(accounts.get(i).GetName().equals(currentAcc))
+				return i;
+		return -1;
 	}
 }
 

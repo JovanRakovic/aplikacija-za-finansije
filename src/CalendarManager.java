@@ -11,6 +11,10 @@ public class CalendarManager {
 		c.set(year, month, 1);
 	}
 	
+	public static void SetDayOfMonth(int day) {
+		c.set(c.get(Calendar.YEAR), c.get(Calendar.MONTH), day);
+	}
+	
 	public static void MonthOffset(int amount) {
 		c.add(Calendar.MONTH, amount);
 	}
@@ -20,7 +24,11 @@ public class CalendarManager {
 	}
 	
 	public static int GetFirstDayOfMonth() {
-		return c.get(Calendar.DAY_OF_WEEK);
+		int temp = GetDay();
+		SetDayOfMonth(1);
+		int dayOfWeek = c.get(Calendar.DAY_OF_WEEK);
+		SetDayOfMonth(temp);
+		return dayOfWeek;
 	}
 	
 	public static int GetYear() {
@@ -29,5 +37,9 @@ public class CalendarManager {
 	
 	public static int GetMonth() {
 		return c.get(Calendar.MONTH);
+	}
+	
+	public static int GetDay() {
+		return c.get(Calendar.DAY_OF_MONTH);
 	}
 }
