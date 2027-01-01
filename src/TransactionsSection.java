@@ -46,6 +46,10 @@ private int width, height;
 		for(int i = 0; i < ti.length; i++)
 			sum += ti[i].amount / ti[i].currency.GetConversion();
 		
+		sum *= 100; // zaokruzivanje na dvije decimale
+		Math.round(sum);
+		sum /= 100;
+		
 		label.setText(Double.toString(sum * DataManager.GetMainCurrency().GetConversion()) + " " + DataManager.GetMainCurrency().GetCode());
 		transDisp.Update(ti);
 		

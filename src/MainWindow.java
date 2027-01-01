@@ -10,15 +10,20 @@ private static final int STD_PAD = 10;
 		super();
 		setTitle("Java Finansije");
 		
-		GraphicsDevice gd = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+		/*GraphicsDevice gd = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
 		int width = gd.getDisplayMode().getWidth();
 		int height = gd.getDisplayMode().getHeight();
-		setSize(width, height);
+		setSize(width, height);*/
 		
 		setLocationRelativeTo(null);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setExtendedState(JFrame.MAXIMIZED_BOTH); 
 		setUndecorated(false);
+
+		setVisible(true);
+		
+		int width  = getWidth();
+		int height = getHeight();
 		
 		Updater.Setup();
 		DataManager.Setup();
@@ -71,7 +76,6 @@ private static final int STD_PAD = 10;
 		
 		Updater.Update();
 		
-		setVisible(true);
 	}
 	
 	public static void main(String[] args) {
