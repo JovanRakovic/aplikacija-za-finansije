@@ -119,6 +119,7 @@ private int width, height, currentAcc;
 		@Override
 		public void actionPerformed(ActionEvent e) {
 			SetCurrentAccount(acc);
+			Updater.Update();
 		}
 	}
 }

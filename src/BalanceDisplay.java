@@ -14,9 +14,7 @@ public class BalanceDisplay extends JPanel implements Updatable{
 private JLabel mainCurrencyLabel;
 private JButton secondaryCurrency[];
 private CurrencyChangeListener currencyListeners[];
-private Currency mainCurrency;
-private double currentBalance;
-	
+
 	private class CurrencyChangeListener implements ActionListener{
 		private Currency currency;
 		
@@ -37,8 +35,6 @@ private double currentBalance;
 	public BalanceDisplay() {
 		super();
 		Updater.AddUpdatable(this);
-		
-		mainCurrency = Currency.EURO;
 		
 		setBackground(new Color(215,215,215));
 		
@@ -71,7 +67,8 @@ private double currentBalance;
 
 	@Override
 	public void Update() {
-		currentBalance = DataManager.GetCurrentBalance();
+		Currency mainCurrency = DataManager.GetMainCurrency();
+		double currentBalance = DataManager.GetCurrentBalance();
 		double converted = (mainCurrency == Currency.EURO)? currentBalance : currentBalance * mainCurrency.GetConversion();
 		
 		mainCurrencyLabel.setText(Double.toString(converted) + " " + mainCurrency.GetCode());
@@ -86,16 +83,15 @@ private double currentBalance;
 	}
 
 	public void ChangeMainCurrency(Currency c) {
-		mainCurrency = c;
-		
 		Currency c_[] = Currency.values();
 		for(int i = 0, j = 0; i < c_.length; i++) {
-			if(c_[i] == mainCurrency)
+			if(c_[i] == c)
 				continue;
 			currencyListeners[j].SetCurrency(c_[i]);
 			j++;
 		}
 		
+		DataManager.SetMainCurrency(c);
 		Updater.Update();
 	}
 }

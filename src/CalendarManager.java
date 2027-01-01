@@ -1,10 +1,15 @@
 import java.util.Calendar;
+import java.util.Date;
 
 public class CalendarManager {
 	private static Calendar c;
 	
 	public static void Setup() {
 		c = Calendar.getInstance();
+	}
+	
+	public static void SetYearAndMonthAndDay(int year, int month, int day) {
+		c.set(year, month, day);
 	}
 	
 	public static void SetYearAndMonth(int year, int month) {
@@ -41,5 +46,18 @@ public class CalendarManager {
 	
 	public static int GetDay() {
 		return c.get(Calendar.DAY_OF_MONTH);
+	}
+	
+	public static int GetDayOfCurrentWeek() {
+		return c.get(Calendar.DAY_OF_WEEK);
+	}
+	
+	public static int GetDayOfWeekFromDate(int year, int month, int day) {
+		Date current = c.getTime();
+		c.set(year, month, day);
+		int temp = c.get(Calendar.DAY_OF_WEEK);
+		c.setTime(current);
+		
+		return temp;
 	}
 }

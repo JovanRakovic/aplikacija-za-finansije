@@ -7,7 +7,7 @@ public enum Repetition{
 	
 	private String text;
 
-    public String getText()
+    public String GetText()
     {
         return this.text;
     }

@@ -53,7 +53,11 @@ private static final String months[] = new String[] {"JAN", "FEB", "MAR", "APR",
 		leftBtn.	addActionListener(e -> BtnMonthOffset(-1));
 		rightBtn.	addActionListener(e -> BtnMonthOffset( 1));
 		dateBtn.  	addActionListener(e -> {
-			String temp = JOptionPane.showInputDialog("Unesite datum u formatu JAN 2027").toUpperCase();
+			String temp = JOptionPane.showInputDialog("Unesite datum u formatu JAN 2027");
+			if(temp == null)
+				return;
+			
+			temp = temp.toUpperCase();
 			String temp2[] = temp.trim().split(" ");
 			int month = -1;
 			for(int i = 0; i < months.length; i++)
@@ -76,8 +80,8 @@ private static final String months[] = new String[] {"JAN", "FEB", "MAR", "APR",
 				return;
 			}
 			
-			if(year < 2000)
-				year = 2000;
+			if(year < 1900) // nasumicne granice. Imacemo velike probleme kao drustvo ako se java jos bude koristila u godini 3000
+				year = 1900;
 			else if(year > 3000)
 				year = 3000;
 			
@@ -136,7 +140,7 @@ private static final String months[] = new String[] {"JAN", "FEB", "MAR", "APR",
 	
 	public void BtnMonthOffset(int offset) {
 		CalendarManager.MonthOffset(offset);
-		Update();
+		Updater.Update();
 	}
 	
 	private class CalendarBtnListner implements ActionListener{

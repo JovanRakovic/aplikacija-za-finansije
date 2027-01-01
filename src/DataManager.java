@@ -12,6 +12,7 @@ public class DataManager {
 	private static File[] listOfFiles;
 	private static String currentAcc;
 	private static double currentBalance;
+	private static Currency mainCurrency;
 	
 	public static void Setup() {
 		
@@ -24,17 +25,8 @@ public class DataManager {
 		LoadDataFromFiles();
 	}
 	
-	public static void LoadTestData() {
-		currentBalance = 1000.5;
-		BalanceUpdate();
-	}
-	
 	public static double GetCurrentBalance() {
 		return currentBalance;
-	}
-	
-	private static void BalanceUpdate() {
-		Updater.Update();
 	}
 
 	private static void UpdateFileList() {
@@ -64,6 +56,7 @@ public class DataManager {
 			accounts.add(new AccountInfo(temp.substring(0, temp.length() - 4)));
 		}
 		
+		mainCurrency = Currency.EURO;
 		Updater.Update();
 	}
 	
@@ -77,6 +70,9 @@ public class DataManager {
 	}
 	
 	public static void CreateAccount(String name) {
+		if(name == null)
+			return;
+		
 		name = name.trim();
 		String errorMsgTitle = "Kreiranje naloga";
 		if(name == null || name.length() == 0) {
@@ -120,43 +116,61 @@ public class DataManager {
 			JOptionPane.showMessageDialog(null, "Taj nalog ne postoji", "Brisanje naloga", JOptionPane.ERROR_MESSAGE); 
 	}
 	
-	public void AddTransaction(int y, int m, int d, double a, Currency c, Repetition r, int toY, int toM, int toD, String cat) {
+	public static boolean AddTransaction(int y, int m, int d, double a, Currency c, Repetition r, int toY, int toM, int toD, String cat) {
 		if(currentAcc == null) {
 			JOptionPane.showMessageDialog(null, "Morate napraviti nalog prvo", "Kreiranje tranzakcije", JOptionPane.ERROR_MESSAGE); 
-			return;
+			return false;
 		}
 		
-		accounts.get(GetIndexForCurrentAccount()).AddTransaction(y, m, d, a, c, r, toY, toM, toD, cat);;
+		accounts.get(GetIndexForCurrentAccount()).AddTransaction(y, m, d, a, c, r, toY, toM, toD, cat);
+		return true;
 	}
 	
-	public void RemoveTransaction(TransactionInfo t) {
+	public static void RemoveTransaction(TransactionInfo t) {
 		if(currentAcc == null)
 			return;
+		int i = GetIndexForCurrentAccount();
+		if(i == -1)
+			return;
 		
-		accounts.get(GetIndexForCurrentAccount()).RemoveTransaction(t);
+		accounts.get(i).RemoveTransaction(t);
+		Updater.Update();
 	}
 	
 	public static void SetCurrentAccount(String name) {
 		currentAcc = name;
 	}
 	
+	public static void SetMainCurrency(Currency c) {
+		mainCurrency = c;
+	}
+	
+	public static Currency GetMainCurrency() {
+		return mainCurrency;
+	}
+	
 	public static TransactionInfo[] GetTransactionsForSelectedMonth(){
 		if(currentAcc == null)
 			return null;
+		int i = GetIndexForCurrentAccount();
+		if(i == -1)
+			return null;
 		
-		return accounts.get(GetIndexForCurrentAccount()).GetTransactionsForSelectedMonth();
+		return accounts.get(i).GetTransactionsForSelectedMonth();
 	}
 	
 	public static TransactionInfo[] GetTransactionsForSelectedDay(){
 		if(currentAcc == null)
 			return null;
+		int i = GetIndexForCurrentAccount();
+		if(i == -1)
+			return null;
 		
-		return accounts.get(GetIndexForCurrentAccount()).GetTransactionsForSelectedDay();
+		return accounts.get(i).GetTransactionsForSelectedDay();
 	}
 	
 	private static int GetIndexForCurrentAccount() {
-		int i;
-		for(i = 0; i < accounts.size(); i++)
+		for(int i = 0; i < accounts.size(); i++)
 			if(accounts.get(i).GetName().equals(currentAcc))
 				return i;
 		return -1;

@@ -2,7 +2,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -15,7 +14,8 @@ public class TransactionsSection extends JPanel implements Updatable{
 private JLabel label;
 private JScrollPane sPane;
 private TransactionsDisplay transDisp;
-private JButton btn;
+private JButton addBtn;
+private int width, height;
 	
 	public TransactionsSection() {
 		super();
@@ -30,22 +30,35 @@ private JButton btn;
 		transDisp = new TransactionsDisplay();
 		sPane = new JScrollPane(transDisp);
 		
-		btn = new JButton("Dodaj");
+		addBtn = new JButton("Dodaj");
+		addBtn.addActionListener(e -> {new TransactionCreationWindow(null);});
 		
 		add(label);
 		add(sPane);
-		add(btn);
+		add(addBtn);
 	}
 	
 	@Override
 	public void Update() {
-		transDisp.Update();
+		TransactionInfo ti[] = DataManager.GetTransactionsForSelectedDay();
+		
+		double sum = 0;
+		for(int i = 0; i < ti.length; i++)
+			sum += ti[i].amount / ti[i].currency.GetConversion();
+		
+		label.setText(Double.toString(sum * DataManager.GetMainCurrency().GetConversion()) + " " + DataManager.GetMainCurrency().GetCode());
+		transDisp.Update(ti);
+		
+		setVisible(false);
+		setVisible(true);
 	}
 	
 	public void SetDimensions(int width, int height) {
+		this.width 	= width;
+		this.height = height;
 					setPreferredSize(new Dimension(width, height));
 		label.		setPreferredSize(new Dimension(width, height/10 - 5));
-		btn.		setPreferredSize(new Dimension(width, height/10 - 10));
+		addBtn.		setPreferredSize(new Dimension(width, height/10 - 10));
 		sPane.		setPreferredSize(new Dimension(width, height - height/4 - 15));
 		transDisp.	SetDimensions	(width, height - height/4 - 15);
 	}
@@ -59,13 +72,11 @@ private int width, height;
 		cards = new TransacionCard[0];
 	}
 	
-	public void Update() {
+	public void Update(TransactionInfo ti[]) {
 		if(cards != null && cards.length > 0){
 			for(TransacionCard c : cards)
 				remove(c);
 		}
-		
-		TransactionInfo ti[] = DataManager.GetTransactionsForSelectedDay();
 		
 		cards = new TransacionCard[ti.length];
 		
@@ -75,21 +86,22 @@ private int width, height;
 		for(TransacionCard c : cards)
 			add(c);
 		
-		SetCardDimensions();
+		RecalculateDimensions();
 		
 		setVisible(false);
 		setVisible(true);
+	}
+	
+	private void RecalculateDimensions() {
+		setPreferredSize(new Dimension(width, (height/5+5) * cards.length));
+		for(TransacionCard c : cards)
+			c.SetDimensions(width-10, height/5);
 	}
 	
 	public void SetDimensions(int width, int height) {
 		this.width  = width;
 		this.height = height;
 		setPreferredSize(new Dimension(width, (height/5+5) * cards.length));
-	}
-	
-	private void SetCardDimensions() {
-		for(TransacionCard c : cards)
-			c.SetDimensions(width-10, height/5);
 	}
 }
 
@@ -111,12 +123,13 @@ private static final byte HGAP = 5;
 		amountLabel 	= new JLabel(Double.toString(ti.amount));
 		currencyLabel	= new JLabel(ti.currency.GetCode());
 		categoryLabel 	= new JLabel(ti.category);
-		repeatLabel		= new JLabel(ti.repetition.getText());
+		repeatLabel		= new JLabel(ti.repetition.GetText());
 		editBtn 		= new JButton("Promijeni");
 		deleteBtn		= new JButton("Ukloni");
 		deleteBtn.setBackground(new Color(255,150,150));
+		deleteBtn.addActionListener(e -> {DataManager.RemoveTransaction(ti);});
+		editBtn.  addActionListener(e -> {new TransactionCreationWindow(ti);});
 		
-
 		Font labelFont = amountLabel.getFont();
 		amountLabel.	setFont(new Font(labelFont.getName(), Font.PLAIN, 20));
 		currencyLabel.	setFont(new Font(labelFont.getName(), Font.PLAIN, 20));

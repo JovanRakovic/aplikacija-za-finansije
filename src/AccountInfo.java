@@ -9,8 +9,6 @@ public class AccountInfo {
 		this.name = name;
 		categories = new ArrayList<String>();
 		transactions = new ArrayList<TransactionInfo>();
-		
-		transactions.add(new TransactionInfo(2026, 11, 15, 1000.0, Currency.DOLAR, Repetition.ONCE, 0, 0, 0, "Gas"));
 	}
 	
 	public String GetName() {
@@ -25,7 +23,7 @@ public class AccountInfo {
 		}
 		
 		int j = -1;
-		for(int i = 0; i < transactions.size()+1; i++) {
+		for(int i = 0; i < transactions.size(); i++) {
 			TransactionInfo temp = transactions.get(i);
 			if(   temp.year == y && temp.month == m && temp.day >= d
 			   || temp.year == y && temp.month > m
@@ -69,9 +67,31 @@ public class AccountInfo {
 		int day		= CalendarManager.GetDay();
 		
 		for(TransactionInfo t : transactions) {
-			if(t.year == year && t.month == month && t.day == day) {
-				ind = true;
-				trans.add(t);
+			if(     t.year == year && t.month == month && t.day == day
+				|| t.repetition != Repetition.ONCE 
+				&& (t.year < year || t.year == year && (t.month < month || t.month == month && t.day < day))
+				&& (t.toYear > year || t.toYear == year && (t.toMonth > month || t.toMonth == month && t.toDay >= day))) {
+				switch(t.repetition) {
+					case ONCE:
+						ind = true;
+						trans.add(t);
+						break;
+					case DAILY:
+						trans.add(t);
+						break;
+					case WEEKLY:
+						if(CalendarManager.GetDayOfCurrentWeek() == CalendarManager.GetDayOfWeekFromDate(t.year, t.month, t.day)) 
+							trans.add(t);
+						break;
+					case MONTHLY:
+						if(day == ((t.day > CalendarManager.GetMonthLength())? CalendarManager.GetMonthLength() : t.day))
+							trans.add(t);
+						break;
+					case YEARLY:
+						if(month == t.month && day == ((t.day > CalendarManager.GetMonthLength())? CalendarManager.GetMonthLength() : t.day))
+							trans.add(t);
+						break;
+				}
 			}
 			else if(ind)
 				break;

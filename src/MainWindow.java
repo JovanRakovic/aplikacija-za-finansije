@@ -7,6 +7,7 @@ public class MainWindow extends JFrame{
 private static final int STD_PAD = 10;
 	
 	public MainWindow() {
+		super();
 		setTitle("Java Finansije");
 		
 		GraphicsDevice gd = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
@@ -20,6 +21,7 @@ private static final int STD_PAD = 10;
 		setUndecorated(false);
 		
 		Updater.Setup();
+		DataManager.Setup();
 		
 		EmptyBorder stdBorder = new EmptyBorder(STD_PAD, STD_PAD, STD_PAD, STD_PAD);
 		
@@ -67,8 +69,7 @@ private static final int STD_PAD = 10;
 		columnPanel.add(rightCol, 	BorderLayout.EAST);
 		add(columnPanel);
 		
-		DataManager.Setup();
-		DataManager.LoadTestData();
+		Updater.Update();
 		
 		setVisible(true);
 	}
