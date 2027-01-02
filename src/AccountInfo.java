@@ -9,6 +9,11 @@ public class AccountInfo {
 		this.name = name;
 		categories = new ArrayList<String>();
 		transactions = new ArrayList<TransactionInfo>();
+		
+		categories.add("Namirnice");
+		categories.add("Kirija");
+		categories.add("Struja");
+		categories.add("Pet Rock");
 	}
 	
 	public String GetName() {
@@ -55,7 +60,9 @@ public class AccountInfo {
 				break;
 		}
 		
-		return (TransactionInfo[]) trans.toArray();
+		TransactionInfo[] t = new TransactionInfo[trans.size()];
+		t = trans.toArray(t);
+		return t;
 	}
 	
 	public TransactionInfo[]  GetTransactionsForSelectedDay(){
@@ -105,5 +112,22 @@ public class AccountInfo {
 	
 	public void RemoveTransaction(TransactionInfo t) {
 		transactions.remove(t);
+	}
+	
+	public void AddCategory(String cat) {
+		categories.add(cat);
+	}
+	
+	public void RemoveCategory(String cat) {
+		categories.remove(cat);
+	}
+	
+	public String[] GetCategories() {
+		if(categories.size() == 0)
+			return null;
+		
+		String cats[] = new String[categories.size()];
+		cats = categories.toArray(cats);
+		return cats;
 	}
 }

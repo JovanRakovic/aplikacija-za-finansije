@@ -15,7 +15,7 @@ private TransactionInfo t;
 
 	public TransactionCreationWindow(TransactionInfo ti) {
 		super();
-		final int WIDTH = 700, HEIGHT = 300, HGAP = 5, VGAP = 5;
+		final int WIDTH = 700, HEIGHT = 250, HGAP = 5, VGAP = 5;
 		
 		t = ti;
 		
@@ -48,9 +48,11 @@ private TransactionInfo t;
 		for(Repetition i : r)
 			repetition.addItem(i.GetText());
 		
-		category.addItem("Kirija");
-		category.addItem("Namirnice");
-		category.addItem("Pet Rock");
+		String[] cats = DataManager.GetCategories();
+		if(cats != null)
+			for(String s : cats)
+				category.addItem(s);
+		category.addItem("Nekategorisano");
 		
 		if(t != null){
 			amount.	setText(Double. toString(t.amount ));
@@ -75,14 +77,14 @@ private TransactionInfo t;
 		JButton createBtn = new JButton("Dodaj");
 		JButton cancelBtn = new JButton("Odustani");
 		
-		final int heightPerElement = HEIGHT/5;
+		final int heightPerElement = (int)(HEIGHT/6.5f);
 		
 		Dimension inputDimension 			= new Dimension(WIDTH/3 - 2 *HGAP, heightPerElement);
 		Dimension labelDimension 			= new Dimension(WIDTH/6 - 2 *HGAP, heightPerElement);
 		Dimension untilLabelDimension 		= new Dimension(WIDTH/5 - 10*HGAP, heightPerElement);
 		Dimension toDateLabelDimension 		= new Dimension(WIDTH/5 - 10*HGAP, heightPerElement);
 		Dimension toDateInputDimension 		= new Dimension(WIDTH/5 - 10*HGAP, heightPerElement);
-		Dimension btnDimension				= new Dimension(WIDTH/4			 ,heightPerElement);
+		Dimension btnDimension				= new Dimension(WIDTH/4			 , heightPerElement*2);
 		
 		amount.			setPreferredSize(inputDimension);
 		currency.		setPreferredSize(inputDimension);

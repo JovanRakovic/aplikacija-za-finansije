@@ -69,6 +69,13 @@ public class DataManager {
 		return accNames;
 	}
 	
+	public static String[] GetCategories() {
+		int i = GetIndexForCurrentAccount();
+		if(i == -1)
+			return null;
+		return accounts.get(i).GetCategories();
+	}
+	
 	public static void CreateAccount(String name) {
 		if(name == null)
 			return;

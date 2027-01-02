@@ -2,7 +2,6 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.*;
 
-
 public class MainWindow extends JFrame{
 private static final int STD_PAD = 10;
 	
@@ -10,20 +9,21 @@ private static final int STD_PAD = 10;
 		super();
 		setTitle("Java Finansije");
 		
-		/*GraphicsDevice gd = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
-		int width = gd.getDisplayMode().getWidth();
-		int height = gd.getDisplayMode().getHeight();
-		setSize(width, height);*/
-		
 		setLocationRelativeTo(null);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setExtendedState(JFrame.MAXIMIZED_BOTH); 
 		setUndecorated(false);
-
 		setVisible(true);
+
+		int width  = getWidth();			
+		int height = getHeight();			
+											
+		setExtendedState(JFrame.NORMAL); 	
+		setSize(width, height);				
+		setLocationRelativeTo(null);
+		setExtendedState(JFrame.MAXIMIZED_BOTH); 
 		
-		int width  = getWidth();
-		int height = getHeight();
+		setVisible(false);
 		
 		Updater.Setup();
 		DataManager.Setup();
@@ -75,7 +75,8 @@ private static final int STD_PAD = 10;
 		add(columnPanel);
 		
 		Updater.Update();
-		
+
+		setVisible(true);
 	}
 	
 	public static void main(String[] args) {
